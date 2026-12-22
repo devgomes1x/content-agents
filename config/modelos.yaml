@@ -1,0 +1,32 @@
+﻿# Roteamento de modelos (genérico). Ajuste ao seu provedor/preferência.
+default:
+  strategy: claude
+  research: claude
+  copy_long: claude
+  copy_short_variants: chatgpt
+  code: codex_or_gpt_code
+  image: image_model
+  review_crosscheck: different_from_generator
+
+agentes:
+  oraculo: { primario: claude, fallback: chatgpt }
+  espiao: { primario: claude, fallback: chatgpt, tool: web_search }
+  marca: { primario: claude, fallback: chatgpt }
+  copy-oferta: { primario: claude, fallback: chatgpt }
+  copy-conteudo: { primario: claude, fallback: chatgpt }
+  copy-conversa: { primario: chatgpt, fallback: claude }
+  imagem: { primario: image_model, diretor: claude }
+  video: { primario: claude, fallback: chatgpt }
+  pagina: { primario: codex_or_gpt_code, fallback: claude }
+  social-media: { primario: chatgpt, fallback: claude }
+  trafego: { primario: claude, fallback: chatgpt }
+  dev: { primario: codex_or_gpt_code, fallback: claude }
+  skills: { primario: claude, fallback: chatgpt }
+  revisor: { primario: chatgpt, fallback: claude, regra: "usar modelo diferente do gerador quando possível" }
+  arquiteto: { primario: claude, fallback: chatgpt }
+
+regras:
+  - "Nenhum conteúdo publica sem Revisor."
+  - "Fato relevante exige fonte no dossiê."
+  - "A promessa do vídeo deve existir no destino do CTA."
+  - "Todo vídeo entrega roteiro falado + preview antes do render final."

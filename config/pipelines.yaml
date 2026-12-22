@@ -1,0 +1,80 @@
+﻿# Pipelines da agência (genérico — qualquer nicho, 9:16 e 16:9)
+formatos_suportados: ["9:16", "16:9"]
+
+pipeline_a_video_diario:
+  objetivo: "gerar views/inscritos com vídeo curto 9:16"
+  passos:
+    - agente: espiao
+      saida: "dossiê com fontes"
+    - agente: oraculo
+      saida: "brief estratégico + ângulo + CTA"
+    - agente: copy-conteudo
+      saida: "base factual do conteúdo"
+    - agente: video
+      saida: "roteiro.json + roteiro-falado.md"
+    - agente: imagem
+      saida: "capa/thumbnail"
+    - agente: copy-oferta
+      saida: "legenda/CTA para o destino"
+    - agente: revisor
+      saida: "aprovado/reprovado"
+    - agente: social-media
+      saida: "pacote de publicação com UTM"
+    - agente: humano
+      saida: "publicado"
+    - agente: trafego
+      opcional: true
+      saida: "impulsionamento + relatório"
+
+pipeline_b_pagina:
+  objetivo: "criar página/artigo que receba o tráfego do vídeo"
+  passos:
+    - agente: espiao
+    - agente: oraculo
+    - agente: copy-conteudo
+    - agente: copy-oferta
+    - agente: imagem
+    - agente: pagina
+    - agente: dev
+      opcional: true
+    - agente: revisor
+    - agente: social-media
+
+pipeline_c_engajamento:
+  objetivo: "responder comentários/DMs com segurança"
+  passos:
+    - agente: social-media
+    - agente: copy-conversa
+    - agente: revisor
+      condicao: "tema sensível ou dúvida factual"
+    - agente: social-media
+
+pipeline_d_video_animado_ia:
+  objetivo: "vídeo animado (collage ou cartoon), 9:16 ou 16:9, sem API paga de imagem"
+  skill: "skills/arquitetura-video-animado-ia.md"
+  playbook: "playbooks/video-animado-s2.md"
+  estilos_disponiveis: ["collage", "cartoon"]
+  formatos_disponiveis: ["9:16", "16:9"]
+  automacao_l1: "automacao/pipeline_s2.py"
+  audio: "automacao/audio_sync.py"
+  passos:
+    - agente: espiao
+      saida: "dossiê com fontes"
+    - agente: oraculo
+      saida: "ângulo + promessa + CTA"
+    - agente: video
+      saida: "roteiro.json (cenas 2-6s) + saidas/roteiro-falado.md"
+    - agente: arquiteto
+      saida: "decisão S0-S4 + estilo (collage|cartoon) + formato (9:16|16:9) com usuário + storyboard.json"
+    - agente: imagem
+      saida: "cast/arte em projetos/<pauta>/animacao/"
+    - agente: dev
+      saida: "still -> sheet -> animatic -> preview (enviar roteiro falado + preview ao usuário; sem voz embutida)"
+    - agente: humano
+      acao: "aprovar roteiro falado + preview; produzir/limpar áudio e sincronizar antes do render final"
+    - agente: dev
+      saida: "final (out/<nome>-final.mp4)"
+    - agente: revisor
+      saida: "aprovacao.md (factual + visual + safe zones)"
+    - agente: social-media
+      saida: "pacote de publicação com UTM"

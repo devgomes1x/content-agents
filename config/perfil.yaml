@@ -1,0 +1,33 @@
+# Perfil padrão (genérico). Troque por um perfil específico com CONFIG_PERFIL=config/perfis/<nome>.yaml
+marca:
+  nome: "Minha Marca"
+  proposta: "Informar com clareza e contexto sobre o tema do canal."
+  voz: "próxima, firme e direta"
+  tom: "informativo, sem sensacionalismo"
+  idioma: "pt-BR"
+  palavras_usar: ["passo a passo", "veja a fonte", "o que muda", "na prática"]
+  palavras_evitar: ["bomba sem prova", "ataque pessoal", "clickbait enganoso"]
+
+publico:
+  icp: "Pessoas que querem entender o assunto de forma rápida e confiável."
+  duvida_principal: "O que muda na prática e onde confirmar?"
+
+objetivo:
+  principal: "views da página / canal"
+  page_url: "[PREENCHER_URL]"
+  cta_padrao: "Veja o completo na página. Link na bio."
+
+conteudo:
+  formatos_suportados: ["9:16", "16:9"]
+  formato_padrao: "9:16"
+  duracao_social_s: 20
+  duracao_youtube_s: 60
+  estilo_padrao: "collage"       # collage | cartoon
+  plataformas: ["youtube", "instagram", "tiktok"]
+
+seguranca:
+  exigir_revisor: true
+  exigir_fontes: true
+  revisor_modelo_diferente: true
+  evitar_retrato_de_pessoa_real: true
+  exigir_roteiro_falado_e_preview: true

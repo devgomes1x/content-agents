@@ -1,0 +1,19 @@
+# Exemplo de perfil nicho-político (usar com CONFIG_PERFIL=config/perfis/minuto-publico.yaml)
+marca:
+  nome: "Minuto Público"
+  proposta: "Informar sobre política/políticos com clareza e contexto."
+  voz: "feminina, próxima, firme, acolhedora e direta"
+  tom: "baseado em fatos, esquerda | centro | direita"
+  idioma: "pt-BR"
+publico:
+  icp: "Toda a população brasileira; benefícios ao trabalhador."
+objetivo:
+  principal: "views da página"
+  cta_padrao: "Veja a tabela completa na página. Link na bio."
+conteudo:
+  formato_padrao: "9:16"
+  estilo_padrao: "collage"
+seguranca:
+  exigir_revisor: true
+  exigir_fontes: true
+  contexto_guardrails: "contexto/exemplos/minuto-publico/guardrails-politica.md"
