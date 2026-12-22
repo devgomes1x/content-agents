@@ -9,7 +9,12 @@ python automacao/orquestrador.py --project ../projetos/001-meu-tema --agent espi
 python automacao/orquestrador.py --project ../projetos/001-meu-tema --pipeline D --to revisor
 ```
 
-Gates: nunca publica; `social-media` exige `aprovacao.md = APROVADO`; Revisor usa modelo diferente do gerador.
+Gates e recursos:
+- **Nunca publica**; `social-media` exige `aprovacao.md = APROVADO`.
+- **Revisor em provedor diferente do gerador**: se só houver uma chave configurada, o orquestrador bloqueia com aviso (use `--allow-same-model` para liberar com registro no log).
+- **Espião com busca web real**: `--web-search` tenta Tavily (`TAVILY_API_KEY`), OpenAI `web_search_preview` e, sem chave, DuckDuckGo HTML; injeta URLs/trechos no prompt e instrui a declarar lacunas em vez de inventar fontes.
+- **Loop de revisão**: se `aprovacao.md` disser `REPROVADO`, lê `responsavel: <agente>` (ou infere pelo texto), reexecuta o agente com o feedback do Revisor e reenvia ao Revisor (até `--max-retries`, padrão 2).
+- **Cobertura completa**: `--pipeline FULL` passa pelos 15 agentes; `A`, `D` ou `--agent <nome>` para execuções parciais.
 
 ## Voz + sincronização
 ```powershell

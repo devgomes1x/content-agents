@@ -1,17 +1,21 @@
-"""L2 — Orquestrador multi-modelo por etapa.
+"""L2 — Orquestrador multi-modelo por etapa (com ferramentas e loop de revisao).
 
 Monta o prompt com agentes/<agente>/agent.md + checklist + contexto + inputs da pauta,
 roteia o modelo conforme config/modelos.yaml, grava a saida no artefato esperado e
 registra auditoria em projetos/<pauta>/execucao.jsonl.
 
-Gates: nunca publica; Social Media exige aprovacao.md = APROVADO.
-Sem chave de API: use --dry-run (gera o prompt pronto para colar no Claude/ChatGPT/Codex).
+Recursos:
+- Espiao com busca web real (pesquisa_web.py: Tavily -> OpenAI web_search -> DuckDuckGo).
+- Revisor com cross-check de modelo (provedor diferente do gerador, salvo --allow-same-model).
+- Loop REPROVADO -> agente responsavel -> Revisor (ate --max-retries).
+- 15 agentes disponiveis (pipelines A, D, FULL ou --agent).
+- Gates: nunca publica; Social Media exige aprovacao.md = APROVADO.
 """
 import argparse
 import datetime as dt
 import json
 import os
-import sys
+import re
 from pathlib import Path
 
 try:
@@ -68,6 +72,9 @@ PIPELINE_A = ["espiao", "oraculo", "copy-conteudo", "video", "imagem",
               "copy-oferta", "revisor", "social-media"]
 PIPELINE_D = ["espiao", "oraculo", "copy-conteudo", "video", "arquiteto",
               "imagem", "copy-oferta", "revisor", "social-media"]
+PIPELINE_FULL = ["espiao", "oraculo", "marca", "copy-conteudo", "video", "arquiteto",
+                 "imagem", "copy-oferta", "pagina", "dev", "revisor", "social-media",
+                 "copy-conversa", "trafego", "skills"]
 
 
 def load_yaml(p):
@@ -78,29 +85,42 @@ def load_yaml(p):
 
 def resolve_project(raw):
     r = Path(raw)
-    candidates = [r.resolve(), (ROOT / "automacao" / r).resolve(), (ROOT / r).resolve()]
+    candidates = [r.resolve(), (ROOT / "automacao" / r).resolve(), (ROOT / r).resolve(),
+                  (ROOT / "examples" / r.name).resolve(), (ROOT / r.name).resolve()]
     return next((c for c in candidates if c.is_dir()), candidates[0])
 
 
-def provider_for(agent, cfg):
+def provider_for(agent, cfg, avoid_provider=None):
     entry = cfg.get("agentes", {}).get(agent, {})
     order = [entry.get("primario", "claude"), entry.get("fallback", "chatgpt")]
+    if avoid_provider:
+        order = [x for x in order if x != "claude" or avoid_provider != "anthropic"] + \
+                [x for x in order if x == "claude" and avoid_provider == "anthropic"]
+        # tenta primeiro o label cujo provider difere de avoid_provider
+        order.sort(key=lambda lbl: 0 if _label_provider(lbl)[0] not in (None, avoid_provider) else 1)
     for label in order:
-        if label in ("claude",):
-            if os.getenv("ANTHROPIC_API_KEY"):
-                return ("anthropic", os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"), label)
-        elif label in ("chatgpt", "codex_or_gpt_code"):
-            if os.getenv("OPENAI_API_KEY"):
-                model = os.getenv("CODEX_MODEL", "gpt-4o-mini") if label == "codex_or_gpt_code" else os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-                return ("openai", model, label)
+        prov, model = _label_provider(label)
+        if prov:
+            return (prov, model, label)
     return (None, None, entry.get("primario", "claude"))
+
+
+def _label_provider(label):
+    if label in ("claude",):
+        if os.getenv("ANTHROPIC_API_KEY"):
+            return ("anthropic", os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"))
+    elif label in ("chatgpt", "codex_or_gpt_code"):
+        if os.getenv("OPENAI_API_KEY"):
+            model = os.getenv("CODEX_MODEL", "gpt-4o-mini") if label == "codex_or_gpt_code" else os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+            return ("openai", model)
+    return (None, None)
 
 
 def read_if(p):
     return p.read_text(encoding="utf-8-sig") if p.exists() else ""
 
 
-def build_prompt(agent, project):
+def build_prompt(agent, project, extra_input=""):
     agent_dir = ROOT / "agentes" / agent
     contract = read_if(agent_dir / "agent.md")
     checklist = read_if(agent_dir / "checklist.md")
@@ -110,9 +130,12 @@ def build_prompt(agent, project):
                       for f in CONTEXTO if (ROOT / "contexto" / f).exists())
     inputs = []
     for rel in INPUTS.get(agent, []):
-        p = project / rel if rel.startswith("saidas/") or rel in ("brief.md", "pesquisa.md", "estrategia.md", "metricas.md", "aprovacao.md") else ROOT / rel
+        p = project / rel if rel.startswith("saidas/") or rel in (
+            "brief.md", "pesquisa.md", "estrategia.md", "metricas.md", "aprovacao.md") else ROOT / rel
         if p.exists():
             inputs.append(f"=== {rel} ===\n{read_if(p)}")
+    if extra_input:
+        inputs.append("=== retorno do Revisor (corrigir antes de reenviar) ===\n" + extra_input)
     system = (
         "Voce e o mini agente '" + agent + "' da agencia Agencia de Video IA.\n"
         "Siga rigorosamente o contrato e o checklist abaixo. "
@@ -139,11 +162,33 @@ def call_llm(provider, model, system, user):
     raise SystemExit("provedor sem chave configurada; use --dry-run ou preencha .env")
 
 
-def gate(agent, project):
+def generator_provider(project):
+    lp = project / "execucao.jsonl"
+    if not lp.exists():
+        return None
+    for line in reversed(lp.read_text(encoding="utf-8").splitlines()):
+        try:
+            rec = json.loads(line)
+            if rec.get("agente") not in ("revisor", "social-media") and rec.get("provider"):
+                return rec["provider"]
+        except Exception:
+            continue
+    return None
+
+
+def gate(agent, project, cfg, args):
     if agent == "social-media":
         aprov = read_if(project / "aprovacao.md").upper()
         if "APROVADO" not in aprov or "REPROVADO" in aprov:
             raise SystemExit("BLOQUEADO: Social Media exige aprovacao.md = APROVADO")
+    if agent == "revisor" and not args.dry_run:
+        gen = generator_provider(project)
+        prov, _, _ = provider_for("revisor", cfg, avoid_provider=gen)
+        if gen and not args.allow_same_model and (prov == gen or not prov):
+            raise SystemExit(
+                "BLOQUEADO: Revisor exige provedor DIFERENTE do gerador (" + gen + "). "
+                "Configure ANTHROPIC_API_KEY + OPENAI_API_KEY para cross-check, "
+                "ou use --allow-same-model (registrado como aviso no log).")
     return True
 
 
@@ -153,10 +198,21 @@ def log_exec(project, record):
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-def run_agent(agent, project, cfg, args):
-    gate(agent, project)
-    system, user = build_prompt(agent, project)
-    prov, model, label = provider_for(agent, cfg)
+def run_agent(agent, project, cfg, args, extra_input=""):
+    gate(agent, project, cfg, args)
+    web_text = ""
+    if agent == "espiao" and args.web_search:
+        from pesquisa_web import buscar, formatar
+        pergunta = read_if(project / "brief.md").strip() or project.name
+        resultados, provider, aviso = buscar(pergunta)
+        web_text = "\n\n" + formatar(resultados, provider, aviso)
+        print(f"  [web_search] {provider}: {len(resultados)} fonte(s)")
+
+    system, user = build_prompt(agent, project, extra_input=extra_input)
+    if web_text:
+        user += web_text
+    avoid = generator_provider(project) if agent == "revisor" else None
+    prov, model, label = provider_for(agent, cfg, avoid_provider=avoid)
     if args.model:
         model = args.model
     out_rel = OUTPUTS.get(agent, f"saidas/{agent}.md")
@@ -165,6 +221,10 @@ def run_agent(agent, project, cfg, args):
     rec = {"ts": dt.datetime.now().isoformat(timespec="seconds"), "agente": agent,
            "modelo_label": label, "provider": prov, "model": model,
            "output": out_rel, "dry_run": bool(args.dry_run)}
+    if agent == "revisor" and prov and avoid and prov == avoid:
+        rec["cross_check"] = "MESMO_MODELO (aviso: --allow-same-model)"
+    elif agent == "revisor":
+        rec["cross_check"] = "modelo_diferente" if avoid else "sem_gerador_registrado"
 
     if args.dry_run or not prov:
         dump = project / "saidas" / f"prompt-{agent}.md"
@@ -182,7 +242,6 @@ def run_agent(agent, project, cfg, args):
     log_exec(project, rec)
     print(f"  saida: {out_path}")
     if agent == "video":
-        import re
         m = re.search(r"\{[\s\S]*\}", text)
         if m:
             try:
@@ -195,12 +254,31 @@ def run_agent(agent, project, cfg, args):
     return rec
 
 
+def parse_revisor(project):
+    """Devolve (aprovado, agente_responsavel, feedback)."""
+    txt = read_if(project / "aprovacao.md")
+    up = txt.upper()
+    if "REPROVADO" in up or ("APROVADO" not in up and txt.strip()):
+        m = re.search(r"(?im)^\s*[-*]?\s*respons[aá]vel\s*:\s*([a-z-]+)", txt)
+        responsavel = m.group(1).strip().lower() if m else ""
+        if responsavel not in OUTPUTS:
+            for cand in ("copy-oferta", "video", "imagem", "copy-conteudo", "espiao", "pagina", "arquiteto", "revisor"):
+                if cand in txt.lower():
+                    responsavel = cand
+                    break
+        return False, responsavel or "video", txt
+    return "APROVADO" in up, "", txt
+
+
 def main():
-    ap = argparse.ArgumentParser(description="L2 — orquestrador multi-modelo")
+    ap = argparse.ArgumentParser(description="L2 — orquestrador multi-modelo com web_search e loop de revisao")
     ap.add_argument("--project", required=True)
-    ap.add_argument("--agent", default="", help="executar um agente")
-    ap.add_argument("--pipeline", choices=["A", "D"], default="", help="sequencia de agentes")
+    ap.add_argument("--agent", default="", help="executar um agente (15 disponiveis)")
+    ap.add_argument("--pipeline", choices=["A", "D", "FULL"], default="", help="sequencia de agentes")
     ap.add_argument("--dry-run", action="store_true", help="montar prompts sem chamar API")
+    ap.add_argument("--web-search", action="store_true", help="ligar busca web real no Espiao")
+    ap.add_argument("--max-retries", type=int, default=2, help="tentativas de correcao apos REPROVADO")
+    ap.add_argument("--allow-same-model", action="store_true", help="permitir Revisor no mesmo modelo (aviso no log)")
     ap.add_argument("--model", default="", help="override do modelo")
     ap.add_argument("--from", dest="start_at", default="", help="comecar deste agente")
     ap.add_argument("--to", dest="stop_at", default="", help="terminar neste agente")
@@ -210,7 +288,9 @@ def main():
     project = resolve_project(args.project)
     if not project.is_dir():
         raise SystemExit(f"pasta da pauta nao encontrada: {project}")
-    agents = [args.agent] if args.agent else (PIPELINE_A if args.pipeline == "A" else PIPELINE_D if args.pipeline == "D" else [])
+    agents = [args.agent] if args.agent else (
+        PIPELINE_A if args.pipeline == "A" else PIPELINE_FULL if args.pipeline == "FULL" else
+        PIPELINE_D if args.pipeline == "D" else [])
     if not agents:
         ap.print_help()
         return
@@ -218,8 +298,25 @@ def main():
         agents = agents[agents.index(args.start_at):]
     if args.stop_at and args.stop_at in agents:
         agents = agents[:agents.index(args.stop_at) + 1]
-    for a in agents:
+
+    pos = 0
+    while pos < len(agents):
+        a = agents[pos]
         run_agent(a, project, cfg, args)
+        if a == "revisor" and not args.dry_run:
+            aprovado, responsavel, feedback = parse_revisor(project)
+            retries = 0
+            while not aprovado and retries < args.max_retries and responsavel != "revisor":
+                print(f"  [revisao] REPROVADO -> reenviando para '{responsavel}' (tentativa {retries+1}/{args.max_retries})")
+                run_agent(responsavel, project, cfg, args, extra_input=feedback)
+                run_agent("revisor", project, cfg, args)
+                aprovado, responsavel, feedback = parse_revisor(project)
+                retries += 1
+            if not aprovado:
+                print("BLOQUEADO: Revisor nao aprovou apos", retries, "correcoes. Intervencao humana necessaria.")
+                return
+            print("  [revisao] APROVADO")
+        pos += 1
     print("Concluido. Gates preservados: Revisor + preview + roteiro falado antes de publicar.")
 
 

@@ -30,10 +30,13 @@ python automacao/pipeline.py --project ../projetos/001-meu-tema --publicar youtu
 ## L2 / L3 — Orquestração, voz, publicação e métricas
 ```powershell
 python automacao/orquestrador.py --project ../projetos/001-meu-tema --pipeline D --dry-run
-python automacao/orquestrador.py --project ../projetos/001-meu-tema --agent espiao
+python automacao/orquestrador.py --project ../projetos/001-meu-tema --pipeline FULL --dry-run
+python automacao/orquestrador.py --project ../projetos/001-meu-tema --pipeline A --web-search
 python automacao/gerar_voz.py --project ../projetos/001-meu-tema --dry-run
 python automacao/publicar_api.py --project ../projetos/001-meu-tema --manual
 python automacao/metricas.py
 ```
+
+`orquestrador.py` executa os 15 agentes com o contrato de cada um, **busca web real no Espião** (`--web-search`: Tavily → OpenAI web_search → DuckDuckGo gratuito), **exige Revisor em provedor diferente do gerador** (ou `--allow-same-model`, registrado como aviso no `execucao.jsonl`) e faz **loop de correção** `REPROVADO → agente responsável → Revisor` (`--max-retries 2`). Um `responsavel: <agente>` em `aprovacao.md` dirige o reenvio.
 
 Ver `playbooks/operacao-l3.md` e `automacao/CONTRATO-API.md`.

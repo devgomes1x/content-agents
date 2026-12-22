@@ -21,7 +21,7 @@ Sistema aberto para produzir vídeos com **15 mini agentes**, roteamento de mode
 5. **Preview obrigatório para aprovação** antes do render final; áudio externo limpo e sincronizado por `cues.json`.
 6. **Gate de revisão** (Revisor em modelo diferente do gerador) antes de publicar.
 7. **Publicação**: YouTube via API OAuth; Instagram e TikTok via pacote manual (`--manual`).
-8. **L2/L3**: orquestrador multi-modelo, geração opcional de voz, consolidação de métricas.
+8. **L2/L3**: orquestrador multi-modelo com **busca web real no Espião**, **Revisor em provedor diferente do gerador**, **loop automático de correção após REPROVADO**, geração opcional de voz e consolidação de métricas.
 
 ## Requisitos
 - Python 3.10+ (`pip install -r automacao/requirements.txt`)
