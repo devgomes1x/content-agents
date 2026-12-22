@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "projeto": "<slug>",
+    "formato": "9:16",
+    "duracao_alvo_s": 19.33,
+    "nivel_animacao": "S2",
+    "stack": "collage-motion (paper-cutout stop-motion)",
+    "fps": 12,
+    "resolucao": [1080, 1920],
+    "scene": "animacao/scenes/<slug>/scene.mjs",
+    "cast": "animacao/characters.json"
+  },
+  "cenas": [
+    {
+      "id": "cena_01",
+      "duracao_s": 3.2,
+      "objetivo": "hook",
+      "texto_tela": "...",
+      "visual": "fundo + arte + apresentadora(pose)",
+      "motion": "drop + slow push",
+      "fonte_visivel": "..."
+    }
+  ],
+  "roteiro_falado": {
+    "arquivo": "saidas/roteiro-falado.md",
+    "voz": "feminina, próxima, firme",
+    "cues": "animacao/out/<slug>-cues.json",
+    "cenas": [
+      { "id": "cena_01", "inicio_s": 0.0, "fim_s": 3.2, "fala": "..." }
+    ]
+  },
+  "audio": {
+    "voz": "a produzir: saidas/roteiro-falado.md -> animacao/audio/voice.mp3 (sem voz embutida no preview)",
+    "efeitos": "paper SFX sintéticos; remover com sound.effects=0 ou --silent antes de mixar voz limpa",
+    "legendas": "burned-in (place: title/caption)"
+  },
+  "cta": {
+    "texto": "...",
+    "destino": "link na bio / UTM"
+  },
+  "alertas_factuais": []
+}
