@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+client_secret*.json
+youtube_token.json
+credentials*.json
+out/
+.collage-cache/
+logs/
+__pycache__/
+*.pyc
+*.mp4
