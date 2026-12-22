@@ -1,0 +1,27 @@
+{
+  "titulo": "Como transformar uma ideia em vídeo com mini agentes",
+  "formato": "16:9",
+  "seconds_per_slide": 5,
+  "voz": "próxima, firme e direta",
+  "slides": [
+    { "titulo": "DO ZERO AO VIDEO", "texto": "Um fluxo simples com mini agentes e render local." },
+    { "titulo": "1. PESQUISA", "texto": "O Espiao reune fatos, datas e fontes primarias." },
+    { "titulo": "2. ESTRATEGIA", "texto": "O Oraculo define angulo, promessa e CTA." },
+    { "titulo": "3. ROTEIRO", "texto": "O Video entrega roteiro.json e roteiro-falado.md." },
+    { "titulo": "4. ESTILO", "texto": "Escolha collage ou cartoon antes de produzir." },
+    { "titulo": "5. FORMATO", "texto": "9:16 para redes curtas, 16:9 para YouTube." },
+    { "titulo": "6. STORYBOARD", "texto": "O Arquiteto registra cenas e tempo em storyboard.json." },
+    { "titulo": "7. PREVIEW", "texto": "Voce recebe a fala exata e o video de teste." },
+    { "titulo": "8. AUDIO", "texto": "Voz limpa gravada ou gerada e sincronizada por cues." },
+    { "titulo": "9. REVISAO", "texto": "Revisor em modelo diferente checa fatos e visual." },
+    { "titulo": "10. PUBLICACAO", "texto": "YouTube por OAuth; Instagram e TikTok manuais." },
+    { "titulo": "11. METRICAS", "texto": "Resultados realimentam a proxima pauta." },
+    { "titulo": "COMECE AGORA", "texto": "Veja o guia completo no repositorio. Link na descricao." }
+  ],
+  "narracao": "Transformar uma ideia em video pode ser simples. Primeiro, o Espiao reune fatos e fontes. O Oraculo define o angulo e a promessa. O agente Video escreve o roteiro e a fala exata que sera narrada. Antes de produzir, voce escolhe o estilo: collage de papel ou cartoon de traco grosso. E tambem o formato: nove por dezesseis para redes curtas, ou dezesseis por nove para YouTube. O Arquiteto registra cada cena no storyboard. Voce recebe o roteiro falado e o preview para aprovar. Depois, a voz limpa e gravada e sincronizada pelos tempos do video. O Revisor checa fatos e visual antes de qualquer publicacao. No YouTube a publicacao e automatizada por OAuth; Instagram e TikTok ficam manuais. Por fim, as metricas realimentam a proxima pauta. Veja o guia completo no repositorio. Link na descricao.",
+  "legenda": "Fluxo completo de producao de video com mini agentes, collage/cartoon e audio sincronizado.",
+  "cta": "Veja o guia completo no repositório. Link na descrição.",
+  "hashtags": ["#VideoComIA", "#Automacao", "#MiniAgentes", "#YouTube"],
+  "fontes_usadas": [],
+  "alertas_factuais": []
+}

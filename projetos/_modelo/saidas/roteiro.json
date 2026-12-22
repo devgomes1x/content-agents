@@ -1,0 +1,16 @@
+﻿{
+  "titulo": "TITULO DO VIDEO",
+  "hook": "Hook de 1-2 segundos.",
+  "slides": [
+    {"titulo": "SLIDE 1", "texto": "Texto curto e factual."},
+    {"titulo": "SLIDE 2", "texto": "Texto curto e factual."},
+    {"titulo": "SLIDE 3", "texto": "Texto curto e factual."},
+    {"titulo": "SLIDE 4", "texto": "CTA para a pagina. Link na bio."}
+  ],
+  "narracao": "Texto corrido para narracao (opcional).",
+  "legenda": "Legenda do post com #hashtags",
+  "cta": "Veja o completo na pagina. Link na bio.",
+  "hashtags": ["#MinutoPublico"],
+  "hooks_alternativos": ["Hook 2", "Hook 3", "Hook 4"],
+  "fontes_usadas": ["https://fonte-oficial.gov.br"]
+}
