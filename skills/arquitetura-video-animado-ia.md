@@ -163,9 +163,9 @@ Gera storyboard, `roteiro-falado.md`, scene, still, sheet, animatic, cues e prev
 - Arte da biblioteca + `art/*.svg` próprio; sem imagem gerada externa misturada.
 - Narração é arquivo próprio (`audio/voice.mp3`, TTS licenciado ou voz gravada); o motor não gera voz.
 - Adicionar `out/` e `.collage-cache/` ao `.gitignore`.
-- **Dica operacional (Windows/OneDrive):** se `collage film` estourar timeout ao carregar `stage-*.html` dentro de pasta sincronizada do OneDrive, copie a pasta `animacao/` para um caminho local (ex.: `%LOCALAPPDATA%\Temp\opencode\inss-animacao`), rode o render lá e copie `out/<nome>-final.mp4` de volta para `projetos/<pauta>/saidas/video.mp4`.
+- **Dica operacional (Windows/OneDrive):** se `collage film` estourar timeout ao carregar `stage-*.html` dentro de pasta sincronizada do OneDrive, copie a pasta `animacao/` para um caminho local (ex.: `%LOCALAPPDATA%\Temp\opencode\render-animacao`), rode o render lá e copie `out/<nome>-final.mp4` de volta para `projetos/<pauta>/saidas/video.mp4`.
 
-**Piloto implementado:** `projetos/002-calendario-beneficios-inss-2027/animacao/` (6 cenas, 19.3s, cast `apresentadora`, baseado em `saidas/roteiro.json`, sem narração).
+**Exemplo pronto:** `examples/youtube-16x9/` (16:9, 13 cenas, 65s) e `projetos/_modelo/` (9:16).
 
 ### S2b (motion graphics em código)
 - `Remotion` (React) para templates versionados por código (bom com agente Dev/Codex).
@@ -173,7 +173,7 @@ Gera storyboard, `roteiro-falado.md`, scene, still, sheet, animatic, cues e prev
 
 ### S3 (avatar)
 - Somente com voz/imagem licenciada ou sintética autorizada.
-- Exigir disclosure quando plataforma/política pedir conteúdo sintético.
+- Exigir disclosure quando a plataforma ou a legislação exigir conteúdo sintético.
 - Nunca simular pessoa real/tema sem autorização explícita.
 
 ### S4 (cenas IA)

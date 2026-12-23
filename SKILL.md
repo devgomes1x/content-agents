@@ -22,7 +22,7 @@ Sistema de produção de vídeo para **qualquer nicho**, com **15 mini agentes**
 - `skills/` — SOPs (`arquitetura-video-animado-ia.md`, `roteiro-reels.md`, `checklist-factual.md`, ...)
 - `playbooks/` — A, B, C, D, L3
 - `config/` — `perfil.yaml`, `modelos.yaml`, `pipelines.yaml`, `perfis/`
-- `contexto/` — fonte da verdade (exemplo nicho-político em `contexto/exemplos/minuto-publico/`)
+- `contexto/` — fonte da verdade (modelos neutros; perfis em `config/perfis/`)
 - `templates/` — brief, saídas, `roteiro-falado.md`, `storyboard.json`
 - `automacao/` — L1/L2/L3 + `cartoon/` + `CONTRATO-API.md`
 - `projetos/_modelo/`, `examples/`

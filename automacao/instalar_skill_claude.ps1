@@ -12,12 +12,13 @@ Copy-Item (Join-Path $Repo 'SKILL.md')       (Join-Path $skillDst 'AGENCIA-SKILL
 Copy-Item (Join-Path $Repo 'AGENTS.md')      (Join-Path $skillDst 'AGENTS.md') -Force
 Copy-Item (Join-Path $Repo 'CLAUDE.md')      (Join-Path $skillDst 'CLAUDE.md') -Force
 Copy-Item (Join-Path $Repo 'README.md')      (Join-Path $skillDst 'README.md') -Force
-foreach ($dir in @('agentes','skills','playbooks','templates','config','contexto','automacao')) {
+foreach ($dir in @('agentes','skills','playbooks','templates','config','contexto','automacao','vendor')) {
   $target = Join-Path $skillDst $dir
   if (Test-Path (Join-Path $Repo $dir)) {
     Copy-Item (Join-Path $Repo $dir) $target -Recurse -Force
   }
 }
+Copy-Item (Join-Path $Repo 'package.json') (Join-Path $skillDst 'package.json') -Force
 Copy-Item (Join-Path $Repo '.claude\commands\agencia.md') (Join-Path $cmdDst 'agencia.md') -Force
 
 Push-Location $Repo

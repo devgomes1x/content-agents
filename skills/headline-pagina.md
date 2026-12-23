@@ -1,4 +1,4 @@
-# Skill: Headline de Página (Política)
+# Skill: Headline de Página
 
 ## Quando usar
 - Criar headline/subheadline para página de perfil do tema ou tema.

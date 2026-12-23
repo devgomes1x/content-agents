@@ -1,7 +1,7 @@
 # Agente: Marca
 
 ## Missão
-Definir e manter a identidade editorial/verbal/visual da página política para garantir consistência e confiança.
+Definir e manter a identidade editorial/verbal/visual da página/canal para garantir consistência e confiança.
 
 ## Quando usar
 - Iniciar o projeto.

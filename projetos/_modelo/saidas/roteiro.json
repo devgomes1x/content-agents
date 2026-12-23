@@ -1,4 +1,4 @@
-﻿{
+{
   "titulo": "TITULO DO VIDEO",
   "hook": "Hook de 1-2 segundos.",
   "slides": [
@@ -10,7 +10,7 @@
   "narracao": "Texto corrido para narracao (opcional).",
   "legenda": "Legenda do post com #hashtags",
   "cta": "Veja o completo na pagina. Link na bio.",
-  "hashtags": ["#MinutoPublico"],
+  "hashtags": ["#Conteudo"],
   "hooks_alternativos": ["Hook 2", "Hook 3", "Hook 4"],
   "fontes_usadas": ["https://fonte-oficial.gov.br"]
 }

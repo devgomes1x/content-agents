@@ -6,7 +6,7 @@
 ![Formatos](https://img.shields.io/badge/formatos-9%3A16%20%7C%2016%3A9-purple)
 ![Estilos](https://img.shields.io/badge/estilos-collage%20%7C%20cartoon-orange)
 
-Sistema aberto para produzir vídeos com **15 mini agentes**, roteamento de modelos (Claude / ChatGPT / Codex) e renderização local de **vídeo animado sem API paga de imagem**. Funciona para **qualquer nicho** (educação, finanças, tecnologia, saúde, política, negócios...) e dois formatos:
+Sistema aberto para produzir vídeos com **15 mini agentes**, roteamento de modelos (Claude / ChatGPT / Codex) e renderização local de **vídeo animado sem API paga de imagem**. Funciona para **qualquer nicho** (educação, finanças, tecnologia, saúde, negócios...) e dois formatos:
 
 - **9:16** — Reels / TikTok / YouTube Shorts (15–45s)
 - **16:9** — YouTube longo (45–180s+)
@@ -16,7 +16,7 @@ Sistema aberto para produzir vídeos com **15 mini agentes**, roteamento de mode
 2. **Estratégia** (Oráculo) com ângulo, promessa verdadeira e CTA.
 3. **Roteiro + roteiro falado** (`roteiro.json` + `roteiro-falado.md`) com a fala exata por cena, pronta para gravação ou TTS.
 4. **Vídeo animado em 2 estilos**, escolhidos antes de produzir:
-   - `collage`: paper-cutout stop-motion via skill [`collage-motion`](https://github.com/) (papel recortado, rasgo entre cenas, SFX de papel).
+   - `collage`: paper-cutout stop-motion via skill **`vendor/collage-motion/`** (incluída no repositório; papel recortado, rasgo entre cenas, SFX de papel).
    - `cartoon`: traço grosso, cores chapadas e personagem expressivo via `automacao/cartoon/cartoon.mjs` (sem SFX — áudio limpo nativo).
 5. **Preview obrigatório para aprovação** antes do render final; áudio externo limpo e sincronizado por `cues.json`.
 6. **Gate de revisão** (Revisor em modelo diferente do gerador) antes de publicar.
@@ -26,13 +26,15 @@ Sistema aberto para produzir vídeos com **15 mini agentes**, roteamento de mode
 ## Requisitos
 - Python 3.10+ (`pip install -r automacao/requirements.txt`)
 - Node 18+ e `ffmpeg`
-- Para `--style collage`: skill `collage-motion` instalada (`COLLAGE_SKILL_DIR` ou `~/.claude/skills/collage-motion`). Para `--style cartoon` não é necessária.
+- `playwright-core` (usado por **collage** e **cartoon**): `npm install` na raiz. A skill `collage-motion` já vem incluída em `vendor/collage-motion/` — não precisa baixar nada externo (opcionalmente `COLLAGE_SKILL_DIR` aponta para outra instalação).
 
 ## Início rápido
 
 ```powershell
-# 1) Instalar dependências Python
+# 1) Instalar dependências (Python + Node/playwright-core)
 python -m pip install -r automacao/requirements.txt
+npm install
+node vendor/collage-motion/scripts/collage.mjs doctor
 
 # 2) Configurar (sem segredos no repositório)
 copy .env.example .env
@@ -65,7 +67,7 @@ python automacao/pipeline_s2.py --project ../examples/youtube-16x9 --style carto
 - `skills/` — SOPs reutilizáveis (inclui `arquitetura-video-animado-ia.md`)
 - `playbooks/` — fluxos ponta a ponta (A, B, C, D e L3)
 - `config/` — `perfil.yaml` (nicho), `modelos.yaml`, `pipelines.yaml`, `perfis/`
-- `contexto/` — fonte da verdade (marca, ICP, oferta, guardrails, fontes); exemplo completo em `contexto/exemplos/minuto-publico/`
+- `contexto/` — fonte da verdade (marca, ICP, oferta, guardrails, fontes); perfis de exemplo em `config/perfis/`
 - `templates/` — brief, saídas, `roteiro-falado.md`, `storyboard.json`
 - `automacao/` — scripts L1/L2/L3, `cartoon/`, `CONTRATO-API.md`
 - `projetos/_modelo/` — modelo de pasta por pauta; `examples/` — exemplos prontos

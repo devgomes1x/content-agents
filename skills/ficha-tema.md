@@ -1,4 +1,4 @@
-# Skill: Ficha de Político
+# Skill: Ficha de Tema
 
 ## Quando usar
 - Criar ou atualizar perfil de tema no projeto.
@@ -8,7 +8,7 @@
 - Pergunta central
 
 ## Passos
-1. Coletar dados oficiais (TSE, Câmara/Senado, transparência).
+1. Coletar dados oficiais (órgãos competentes, dados abertos, documentos públicos).
 2. Preencher `contexto/fichas/_modelo-ficha.md`.
 3. Registrar fontes com data.
 4. Separar fato, alegação e controvérsia.

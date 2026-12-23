@@ -1,4 +1,4 @@
-# Skill: Capa para Reels/Shorts (Política)
+# Skill: Capa para Reels/Shorts
 
 ## Quando usar
 - Criar capa/thumbnail para vídeo curto tema.

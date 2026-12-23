@@ -3,7 +3,7 @@
 Todos os comandos abaixo são rodados da **raiz do repositório**. Sem segredos no código: copie `.env.example` para `.env`.
 
 ## L1 — Vídeo animado S2 (collage ou cartoon; 9:16 ou 16:9)
-Requer Python 3.10+, Node 18+ e `ffmpeg`. Para `--style collage`, instale a skill `collage-motion` e aponte `COLLAGE_SKILL_DIR` (ou `~/.claude/skills/collage-motion`). `--style cartoon` não depende dela.
+Requer Python 3.10+, Node 18+, `ffmpeg` e `npm install` na raiz (instala `playwright-core`, usado por **ambos** os estilos). A skill `collage-motion` já está incluída em `vendor/collage-motion/` — sem dependência externa; `COLLAGE_SKILL_DIR` é opcional para apontar para outra cópia.
 
 ```powershell
 python automacao/nova_pauta.py --slug "001-meu-tema" --titulo "Meu tema"

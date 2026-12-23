@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 *.mp4
 .claude/agents.json
+node_modules/
+vendor/collage-motion/node_modules/

@@ -1,4 +1,4 @@
-# Skill: Roteiro Reels Político (15-45s)
+# Skill: Roteiro Reels (15-45s)
 
 ## Quando usar
 - Transformar um fato verificado sobre tema em vídeo curto para levar à página.

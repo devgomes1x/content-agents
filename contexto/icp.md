@@ -1,4 +1,4 @@
-﻿# ICP / Público-alvo (modelo genérico)
+# ICP / Público-alvo (modelo genérico)
 
 - **Quem quer alcançar:** `[descreva o público do canal]`
 - **O que essa pessoa quer saber:** `[dor / curiosidade / benefício]`
@@ -6,4 +6,4 @@
 - **O que a faz clicar:** `[promessa clara e verdadeira]`
 - **Objeções comuns:** `[desconfiança, falta de tempo, linguagem complexa]`
 
-> Exemplo preenchido em `contexto/exemplos/minuto-publico/icp.md`.
+> Modelo neutro em `config/perfis/canal-generalista.yaml`.

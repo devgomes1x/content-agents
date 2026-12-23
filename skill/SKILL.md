@@ -16,7 +16,7 @@ Quando ativada, esta skill **executa os 15 mini agentes**, cada um com seu contr
 6. Nunca expor `.env`, `client_secret*.json` ou `youtube_token.json`.
 
 ## Como ativar todos os agentes (modo Claude CLI)
-A conta Claude logada no Claude Code já é suficiente — **não precisa de `ANTHROPIC_API_KEY`**.
+A conta Claude logada no Claude Code já é suficiente — **não precisa de `ANTHROPIC_API_KEY`**. Para renderizar vídeo, rode `npm install` uma vez na raiz (instala `playwright-core` usado por `vendor/collage-motion/` e por `cartoon.mjs`).
 
 ```powershell
 # 1) gerar os 15 custom agents do Claude (.claude/agents.json)

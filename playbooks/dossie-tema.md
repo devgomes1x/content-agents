@@ -1,4 +1,4 @@
-# Playbook: Dossiê de Político (Página)
+# Playbook: Dossiê de Tema (Página)
 
 Objetivo: criar/atualizar página de tema com informações verificadas.
 

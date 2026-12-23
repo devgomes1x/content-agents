@@ -5,6 +5,6 @@
   python automacao/pipeline_s2.py --project ../examples/youtube-16x9 --style cartoon --format 16:9
   # ou --style collage --format 16:9 (requer skill collage-motion)
   ```
-- `../contexto/exemplos/minuto-publico/` — exemplo completo de perfil nicho-político (`CONFIG_PERFIL=config/perfis/minuto-publico.yaml`).
+- `../config/perfis/canal-generalista.yaml` — exemplo de perfil neutro (`CONFIG_PERFIL=config/perfis/canal-generalista.yaml`).
 
 Nenhum exemplo contém credenciais ou dados reais de terceiros.

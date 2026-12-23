@@ -1,30 +1,18 @@
-# Modelo de Ficha de Político
+# Modelo de Ficha de Tema
 
-## Identificação
-- Nome completo:
-- Nome do tema:
-- Cargo atual:
-- Partido:
-- UF/Município:
-- Nascimento:
-- Foto (fonte):
+Use para organizar fatos verificáveis sobre um tema, produto, conceito ou pessoa pública (quando autorizado e relevante).
 
-## Resumo (neutro, 3-5 linhas)
-
-## Trajetória
-- 
-
-## Dados públicos relevantes
-- Patrimônio declarado (ano/fonte):
-- Votações-chave:
-- Projetos relevantes:
-- Presença/assiduidade:
-
-## Controvérsias / processos (se houver)
-- Fato/alegação:
-- Status:
-- Fonte:
-- Posição do citado:
-
-## Fontes
-- [ ] URL | data | tipo
+- **Tema / nome:**
+- **Recorte (período, lugar, escopo):**
+- **Pergunta central:**
+- **Resumo factual (com fonte e data):**
+- **Linha do tempo / contexto:**
+- **Dados ou números (com fonte primária):**
+- **Citações (com fonte e data do acesso):**
+- **Controvérsias / pontos sensíveis:**
+  - Alegação:
+  - Status:
+  - Fonte:
+  - Posição do citado (se houver):
+- **Lacunas / o que não foi possível confirmar:**
+- **Ganchos factuais para vídeo:**

@@ -13,7 +13,7 @@
 `projetos/<pauta>/aprovacao.md` deve conter `APROVADO` (Revisor em modelo diferente do gerador). `publicar_api.py` e `pipeline.py --publicar` bloqueiam se não houver aprovação.
 
 ## YouTube — primeira execução
-1. `client_secret.json` já está na pasta `agencia-conteudo-politico/` (ignorado pelo `.gitignore`).
+1. `client_secret.json` fica na raiz do repositório (ignorado pelo `.gitignore`).
 2. Na primeira publicação, o fluxo OAuth abre o navegador para autorizar a conta Google; o token fica em `youtube_token.json` (também ignorado).
 3. `YOUTUBE_PRIVACY=private` por padrão no `.env` (mude para `unlisted` ou `public` quando quiser).
 

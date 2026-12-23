@@ -10,7 +10,7 @@
 - KPI alvo (views/CTR/page views):
 
 ## Tema
-- Político/assunto:
+- Tema / assunto:
 - Recorte/período:
 - Pergunta central:
 

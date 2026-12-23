@@ -1,0 +1,18 @@
+# Exemplo de perfil neutro (use como base: CONFIG_PERFIL=config/perfis/canal-generalista.yaml)
+marca:
+  nome: "Meu Canal"
+  proposta: "Explicar temas de forma clara, útil e verificável."
+  voz: "próxima, firme e direta"
+  tom: "informativo, sem sensacionalismo"
+  idioma: "pt-BR"
+publico:
+  icp: "Pessoas que querem entender o assunto de forma rápida e confiável."
+objetivo:
+  principal: "views da página / canal"
+  cta_padrao: "Veja o completo na página. Link na bio."
+conteudo:
+  formato_padrao: "9:16"
+  estilo_padrao: "collage"
+seguranca:
+  exigir_revisor: true
+  exigir_fontes: true

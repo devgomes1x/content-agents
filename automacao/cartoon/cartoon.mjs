@@ -9,14 +9,16 @@ import { spawnSync } from "node:child_process";
 
 const require = createRequire(import.meta.url);
 const home = process.env.USERPROFILE || process.env.HOME || "";
-const skillCandidates = [
-  process.env.COLLAGE_SKILL_DIR,
-  path.join(home, ".claude", "skills", "collage-motion"),
-  path.join(home, ".local", "share", "opencode", "skills", "collage-motion"),
+const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..", "..");
+const nodeCandidates = [
+  path.join(repoRoot, "node_modules", "playwright-core"),
+  path.join(repoRoot, "vendor", "collage-motion", "node_modules", "playwright-core"),
+  process.env.COLLAGE_SKILL_DIR ? path.join(process.env.COLLAGE_SKILL_DIR, "node_modules", "playwright-core") : "",
+  path.join(home, ".claude", "skills", "collage-motion", "node_modules", "playwright-core"),
 ].filter(Boolean);
 let chromium;
-for (const dir of skillCandidates) {
-  try { ({ chromium } = require(path.join(dir, "node_modules", "playwright-core"))); break; } catch {}
+for (const mod of nodeCandidates) {
+  try { ({ chromium } = require(mod)); break; } catch {}
 }
 if (!chromium) ({ chromium } = require("playwright-core"));
 

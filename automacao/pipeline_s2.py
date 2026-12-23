@@ -23,6 +23,7 @@ def discover_skill():
         return Path(env).resolve()
     home = Path.home()
     for cand in [
+        ROOT / "vendor" / "collage-motion",
         home / ".claude" / "skills" / "collage-motion",
         home / ".local" / "share" / "opencode" / "skills" / "collage-motion",
         home / ".config" / "opencode" / "skills" / "collage-motion",

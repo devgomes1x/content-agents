@@ -1,6 +1,6 @@
 # Guardrails (modelo genérico)
 
-Regras obrigatórias para todos os agentes. O Revisor reprova qualquer entrega que as viole. Adapte ao seu nicho (saúde, finanças, política, educação, etc.).
+Regras obrigatórias para todos os agentes. O Revisor reprova qualquer entrega que as viole. Adapte ao seu nicho (saúde, finanças, educação, tecnologia, negócios, etc.).
 
 ## 1) Factualidade
 - Toda afirmação factual relevante deve ter **fonte** (link + data de acesso/publicação).

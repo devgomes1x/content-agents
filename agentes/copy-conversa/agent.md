@@ -11,7 +11,7 @@ Responder comentários e DMs de forma curta, factual e segura, conduzindo a pess
 ## Quando NÃO usar
 - Criar conteúdo principal.
 - Pesquisar fatos novos complexos (acionar Espião).
-- Bater boca/discussão política.
+- Bater boca / discussões inflamadas.
 
 ## Inputs obrigatórios
 - Mensagem/comentário recebido.

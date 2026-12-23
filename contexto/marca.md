@@ -1,6 +1,6 @@
 # Marca / Linha Editorial (modelo genérico)
 
-Preencha com a identidade do canal/projeto. Para um exemplo completo de nicho tema, veja `contexto/exemplos/minuto-publico/`.
+Preencha com a identidade do canal/projeto. Preencha com a identidade do seu projeto; veja `config/perfis/canal-generalista.yaml`.
 
 ## Identidade
 - Nome da página/canal: `[NOME]`
