@@ -1,0 +1,16 @@
+{
+  "name": "content-agents",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agência de mini agentes e renderizador local de vídeo animado (collage-motion + cartoon)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "npm install && node vendor/collage-motion/scripts/collage.mjs doctor",
+    "collage:doctor": "node vendor/collage-motion/scripts/collage.mjs doctor",
+    "collage:test": "node vendor/collage-motion/scripts/collage.mjs selftest"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}
