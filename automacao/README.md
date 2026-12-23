@@ -39,4 +39,13 @@ python automacao/metricas.py
 
 `orquestrador.py` executa os 15 agentes com o contrato de cada um, **busca web real no Espião** (`--web-search`: Tavily → OpenAI web_search → DuckDuckGo gratuito), **exige Revisor em provedor diferente do gerador** (ou `--allow-same-model`, registrado como aviso no `execucao.jsonl`) e faz **loop de correção** `REPROVADO → agente responsável → Revisor` (`--max-retries 2`). Um `responsavel: <agente>` em `aprovacao.md` dirige o reenvio.
 
+**Rodar no Claude (sem `ANTHROPIC_API_KEY`, usando a conta logada no Claude Code):**
+```powershell
+python automacao/gerar_agentes_claude.py   # 15 custom agents em .claude/agents.json
+python automacao/orquestrador.py --project ../projetos/001-meu-tema --pipeline FULL --backend claude-cli --web-search
+powershell -ExecutionPolicy Bypass -File automacao/rodar-claude.ps1 -Projeto ../projetos/001-meu-tema -WebSearch
+powershell -ExecutionPolicy Bypass -File automacao/instalar_skill_claude.ps1   # instala skill + /agencia
+```
+No backend `claude-cli`, cada mini agente é ativado como custom agent (`claude -p --agents .claude/agents.json --agent <nome>`), com gerador `sonnet` (`CLAUDE_MODEL`) e Revisor `opus` (`CLAUDE_REVIEW_MODEL`).
+
 Ver `playbooks/operacao-l3.md` e `automacao/CONTRATO-API.md`.

@@ -86,21 +86,36 @@ python automacao/pipeline_s2.py --project ../examples/youtube-16x9 --style carto
 
 Ver `automacao/CONTRATO-API.md`. Nunca commitar `.env`, `client_secret*.json` ou `youtube_token.json`.
 
-## Instalar como skill (Claude / OpenCode / Codex)
-O repositório já traz as entradas `SKILL.md`, `AGENTS.md` e `CLAUDE.md`. Para usar como skill em qualquer projeto:
+## Instalar como skill no Claude (ativa os 15 agentes)
+A skill `content-agents` já vem pronta em `skill/SKILL.md`, com os 15 mini agentes como **custom agents do Claude** (`.claude/agents.json`) e o slash command `/agencia`.
 
 ```powershell
-# Claude Code / Claude desktop
-git clone https://github.com/devgomes1x/content-agents.git "$HOME\.claude\skills\content-agents"
+powershell -ExecutionPolicy Bypass -File automacao/instalar_skill_claude.ps1
+```
 
+Isso instala em `~/.claude/skills/content-agents/` e `~/.claude/commands/agencia.md`. **Não precisa de `ANTHROPIC_API_KEY`**: usa a conta Claude logada no Claude Code.
+
+```powershell
+# Rodar os 15 agentes em uma pauta (com busca web e loop de revisao)
+powershell -ExecutionPolicy Bypass -File automacao/rodar-claude.ps1 -Projeto ../projetos/001-meu-tema -Pipeline FULL -WebSearch
+# ou, dentro do Claude Code:
+# /agencia ../projetos/001-meu-tema
+```
+
+O gerador roda em `sonnet` e o Revisor em `opus` (modelo diferente); se reprovar, o agente `responsavel:` é reexecutado com o feedback e reenviado ao Revisor.
+
+## Outros provedores (OpenCode / Codex)
+O repositório também traz `SKILL.md`, `AGENTS.md` e `CLAUDE.md` na raiz:
+
+```powershell
 # OpenCode
 git clone https://github.com/devgomes1x/content-agents.git "$HOME\.config\opencode\skills\content-agents"
 
 # Codex / agentes de código
-# basta manter AGENTS.md na raiz do workspace (ele aponta para agentes/, skills/ e automacao/)
+# mantenha AGENTS.md na raiz do workspace
 ```
 
-Depois de clonar, configure `COLLAGE_SKILL_DIR` se usar `--style collage` e copie `.env.example` para `.env`.
+Configure `COLLAGE_SKILL_DIR` se usar `--style collage` e copie `.env.example` para `.env` quando usar chaves de API.
 
 ## Licença
 MIT — veja `LICENSE`.

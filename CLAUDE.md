@@ -1,6 +1,13 @@
 # CLAUDE.md — Claude Code
 
-Siga `SKILL.md` e `AGENTS.md` como contrato da agência.
+Siga `SKILL.md`, `skill/SKILL.md` e `AGENTS.md` como contrato da agência.
+
+## Ativação rápida no Claude
+- Skill instalada: `content-agents` (`~/.claude/skills/content-agents/`) — ativa os 15 mini agentes.
+- Slash command: `/agencia <pauta>` (`~/.claude/commands/agencia.md`).
+- Custom agents: `.claude/agents.json` (gerado por `automacao/gerar_agentes_claude.py`).
+- Sem `ANTHROPIC_API_KEY`: use `--backend claude-cli` (conta Claude logada); gerador `sonnet`, Revisor `opus`.
+- Comando único: `powershell -ExecutionPolicy Bypass -File automacao/rodar-claude.ps1 -Projeto ../projetos/<slug> -Pipeline FULL -WebSearch`.
 
 ## Pontos de atenção
 - Atue como **Oráculo / Arquiteto / Copy / Vídeo / Revisor** conforme `agentes/<nome>/agent.md`.

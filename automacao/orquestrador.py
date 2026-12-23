@@ -16,6 +16,9 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 try:
@@ -90,27 +93,34 @@ def resolve_project(raw):
     return next((c for c in candidates if c.is_dir()), candidates[0])
 
 
-def provider_for(agent, cfg, avoid_provider=None):
+CLAUDE_CLI = shutil.which("claude")
+
+
+def provider_for(agent, cfg, avoid_provider=None, backend="auto", is_revisor=False):
     entry = cfg.get("agentes", {}).get(agent, {})
+    if backend == "claude-cli" and CLAUDE_CLI:
+        model = os.getenv("CLAUDE_REVIEW_MODEL", "opus") if is_revisor else os.getenv("CLAUDE_MODEL", "sonnet")
+        return ("claude-cli", model, "claude")
     order = [entry.get("primario", "claude"), entry.get("fallback", "chatgpt")]
     if avoid_provider:
-        order = [x for x in order if x != "claude" or avoid_provider != "anthropic"] + \
-                [x for x in order if x == "claude" and avoid_provider == "anthropic"]
-        # tenta primeiro o label cujo provider difere de avoid_provider
-        order.sort(key=lambda lbl: 0 if _label_provider(lbl)[0] not in (None, avoid_provider) else 1)
+        order.sort(key=lambda lbl: 0 if _label_provider(lbl, backend)[0] not in (None, avoid_provider) else 1)
     for label in order:
-        prov, model = _label_provider(label)
+        prov, model = _label_provider(label, backend)
         if prov:
             return (prov, model, label)
+    # fallback: Claude Code CLI com a conta logada (sem ANTHROPIC_API_KEY)
+    if backend in ("auto", "claude-cli") and CLAUDE_CLI:
+        model = os.getenv("CLAUDE_REVIEW_MODEL", "opus") if is_revisor else os.getenv("CLAUDE_MODEL", "sonnet")
+        return ("claude-cli", model, "claude")
     return (None, None, entry.get("primario", "claude"))
 
 
-def _label_provider(label):
+def _label_provider(label, backend="auto"):
     if label in ("claude",):
-        if os.getenv("ANTHROPIC_API_KEY"):
+        if backend in ("auto", "anthropic") and os.getenv("ANTHROPIC_API_KEY"):
             return ("anthropic", os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"))
     elif label in ("chatgpt", "codex_or_gpt_code"):
-        if os.getenv("OPENAI_API_KEY"):
+        if backend in ("auto", "openai") and os.getenv("OPENAI_API_KEY"):
             model = os.getenv("CODEX_MODEL", "gpt-4o-mini") if label == "codex_or_gpt_code" else os.getenv("OPENAI_MODEL", "gpt-4o-mini")
             return ("openai", model)
     return (None, None)
@@ -147,7 +157,19 @@ def build_prompt(agent, project, extra_input=""):
     return system, user
 
 
-def call_llm(provider, model, system, user):
+def call_llm(provider, model, system, user, agent=None):
+    if provider == "claude-cli":
+        # Usa a conta Claude logada no Claude Code (sem ANTHROPIC_API_KEY)
+        from gerar_agentes_claude import build as build_agents
+        agents_file = build_agents()
+        cmd = [CLAUDE_CLI, "-p", "--tools", "", "--model", model or "sonnet",
+               "--output-format", "text", "--agents", str(agents_file)]
+        if agent:
+            cmd += ["--agent", agent]
+        proc = subprocess.run(cmd, input=user, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if proc.returncode != 0:
+            raise RuntimeError("claude -p falhou: " + (proc.stderr or proc.stdout or "")[-1500:])
+        return (proc.stdout or "").strip()
     if provider == "anthropic":
         import anthropic
         resp = anthropic.Anthropic().messages.create(
@@ -162,18 +184,23 @@ def call_llm(provider, model, system, user):
     raise SystemExit("provedor sem chave configurada; use --dry-run ou preencha .env")
 
 
-def generator_provider(project):
+def generator_info(project):
+    """Devolve (provider, model) do ultimo agente gerador registrado."""
     lp = project / "execucao.jsonl"
     if not lp.exists():
-        return None
+        return (None, None)
     for line in reversed(lp.read_text(encoding="utf-8").splitlines()):
         try:
             rec = json.loads(line)
             if rec.get("agente") not in ("revisor", "social-media") and rec.get("provider"):
-                return rec["provider"]
+                return (rec["provider"], rec.get("model"))
         except Exception:
             continue
-    return None
+    return (None, None)
+
+
+def generator_provider(project):
+    return generator_info(project)[0]
 
 
 def gate(agent, project, cfg, args):
@@ -182,12 +209,15 @@ def gate(agent, project, cfg, args):
         if "APROVADO" not in aprov or "REPROVADO" in aprov:
             raise SystemExit("BLOQUEADO: Social Media exige aprovacao.md = APROVADO")
     if agent == "revisor" and not args.dry_run:
-        gen = generator_provider(project)
-        prov, _, _ = provider_for("revisor", cfg, avoid_provider=gen)
-        if gen and not args.allow_same_model and (prov == gen or not prov):
+        gen_prov, gen_model = generator_info(project)
+        prov, model, _ = provider_for("revisor", cfg, avoid_provider=gen_prov,
+                                      backend=args.backend, is_revisor=True)
+        # Cross-check: provedor diferente OU modelo diferente do gerador
+        same = (prov == gen_prov and model == gen_model)
+        if gen_prov and not args.allow_same_model and (same or not prov):
             raise SystemExit(
-                "BLOQUEADO: Revisor exige provedor DIFERENTE do gerador (" + gen + "). "
-                "Configure ANTHROPIC_API_KEY + OPENAI_API_KEY para cross-check, "
+                "BLOQUEADO: Revisor exige MODELO/PROVEDOR DIFERENTE do gerador (" + str(gen_prov) + "/" + str(gen_model) + "). "
+                "Use --backend claude-cli (gerador sonnet, revisor opus), configure duas chaves, "
                 "ou use --allow-same-model (registrado como aviso no log).")
     return True
 
@@ -211,8 +241,10 @@ def run_agent(agent, project, cfg, args, extra_input=""):
     system, user = build_prompt(agent, project, extra_input=extra_input)
     if web_text:
         user += web_text
-    avoid = generator_provider(project) if agent == "revisor" else None
-    prov, model, label = provider_for(agent, cfg, avoid_provider=avoid)
+    gen_prov, gen_model = generator_info(project)
+    avoid = gen_prov if agent == "revisor" else None
+    prov, model, label = provider_for(agent, cfg, avoid_provider=avoid,
+                                      backend=args.backend, is_revisor=(agent == "revisor"))
     if args.model:
         model = args.model
     out_rel = OUTPUTS.get(agent, f"saidas/{agent}.md")
@@ -221,10 +253,10 @@ def run_agent(agent, project, cfg, args, extra_input=""):
     rec = {"ts": dt.datetime.now().isoformat(timespec="seconds"), "agente": agent,
            "modelo_label": label, "provider": prov, "model": model,
            "output": out_rel, "dry_run": bool(args.dry_run)}
-    if agent == "revisor" and prov and avoid and prov == avoid:
+    if agent == "revisor" and prov and gen_prov and prov == gen_prov and model == gen_model:
         rec["cross_check"] = "MESMO_MODELO (aviso: --allow-same-model)"
     elif agent == "revisor":
-        rec["cross_check"] = "modelo_diferente" if avoid else "sem_gerador_registrado"
+        rec["cross_check"] = "modelo_diferente" if gen_prov else "sem_gerador_registrado"
 
     if args.dry_run or not prov:
         dump = project / "saidas" / f"prompt-{agent}.md"
@@ -236,7 +268,7 @@ def run_agent(agent, project, cfg, args, extra_input=""):
         return rec
 
     print(f"[{agent}] chamando {prov}/{model} ...")
-    text = call_llm(prov, model, system, user)
+    text = call_llm(prov, model, system, user, agent=agent)
     out_path.write_text(text.rstrip() + "\n", encoding="utf-8")
     rec["bytes"] = len(text.encode("utf-8"))
     log_exec(project, rec)
@@ -279,6 +311,8 @@ def main():
     ap.add_argument("--web-search", action="store_true", help="ligar busca web real no Espiao")
     ap.add_argument("--max-retries", type=int, default=2, help="tentativas de correcao apos REPROVADO")
     ap.add_argument("--allow-same-model", action="store_true", help="permitir Revisor no mesmo modelo (aviso no log)")
+    ap.add_argument("--backend", choices=["auto", "claude-cli", "anthropic", "openai"], default=os.getenv("LLM_BACKEND", "auto"),
+                    help="claude-cli usa a conta Claude logada (sem API key)")
     ap.add_argument("--model", default="", help="override do modelo")
     ap.add_argument("--from", dest="start_at", default="", help="comecar deste agente")
     ap.add_argument("--to", dest="stop_at", default="", help="terminar neste agente")
