@@ -36,8 +36,13 @@ def _openai_web(pergunta, limite):
         model=os.getenv("OPENAI_WEB_MODEL", "gpt-4o-mini"),
         tools=[{"type": "web_search_preview"}],
         input=f"Pesquise na web e devolva ate {limite} fontes com titulo, URL, data e trecho sobre: {pergunta}")
-    return [{"titulo": "resultado OpenAI web_search", "url": "",
-             "snippet": (resp.output_text or "").strip(), "fonte": "openai_web_search"}]
+    texto = (resp.output_text or "").strip()
+    links = {a.url: a.title for item in resp.output if item.type == "message"
+             for parte in item.content for a in (getattr(parte, "annotations", None) or [])
+             if a.type == "url_citation"}
+    resumo = [{"titulo": "resumo OpenAI web_search", "url": "", "snippet": texto, "fonte": "openai_web_search"}]
+    return resumo + [{"titulo": t or u, "url": u, "snippet": "", "fonte": "openai_web_search"}
+                     for u, t in links.items()] if texto else []
 
 
 def _duckduckgo(pergunta, limite):
@@ -90,7 +95,7 @@ def formatar(resultados, provider, aviso=""):
     linhas = [f"=== busca web ({provider}) ===",
               "Use apenas estas fontes verificaveis; registre data de acesso e confirme o trecho antes de citar."]
     for i, r in enumerate(resultados, 1):
-        linhas.append(f"{i}. {r['titulo']}\n   URL: {r['url']}\n   Trecho: {r['snippet'][:300]}")
+        linhas.append(f"{i}. {r['titulo']}\n   URL: {r['url']}\n   Trecho: {r['snippet'][:6000 if r.get('fonte') == 'openai_web_search' else 300]}")
     if aviso:
         linhas.append(f"Aviso: {aviso}")
     return "\n".join(linhas)

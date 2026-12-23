@@ -110,7 +110,7 @@ function characterSvg(pose, face, blink, bob, x, y, scale) {
 }
 
 function titleSvg(text, size, W, topY) {
-  const letters = [...esc(text)];
+  const letters = [...String(text)];
   const papers = ["#F4EFE3", "#ECBD46", "#E9DFC6", "#F4EFE3", "#C79838"];
   let x = (W - letters.length * (size * 0.72)) / 2;
   const pieces = letters.map((ch, i) => {
@@ -119,7 +119,7 @@ function titleSvg(text, size, W, topY) {
     const rot = ((i * 5) % 9) - 4;
     const g = `<g transform="rotate(${rot}, ${x + w / 2}, ${y + size / 2})">
       ${ch === " " ? "" : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(size * 1.18).toFixed(1)}" rx="4" fill="${papers[i % papers.length]}" stroke="${INK}" stroke-width="5"/>
-      <text x="${(x + w / 2).toFixed(1)}" y="${(y + size * 0.92).toFixed(1)}" text-anchor="middle" font-family="${FONT}" font-size="${size}" fill="${INK}">${ch}</text>`}
+      <text x="${(x + w / 2).toFixed(1)}" y="${(y + size * 0.92).toFixed(1)}" text-anchor="middle" font-family="${FONT}" font-size="${size}" fill="${INK}">${esc(ch)}</text>`}
     </g>`;
     x += w;
     return g;

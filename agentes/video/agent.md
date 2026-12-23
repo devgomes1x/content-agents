@@ -59,6 +59,14 @@ Criar roteiros curtos verticais (Reels/TikTok/Shorts) com alta retenção que le
 - Fontes usadas:
 ```
 
+Termine a resposta com um bloco `json` (obrigatório, é o que gera o vídeo), com 4 a 6 slides
+e somente fatos do dossiê:
+
+```json
+{"titulo": "", "slides": [{"titulo": "", "texto": ""}], "narracao": "", "legenda": "",
+ "cta": "", "hashtags": [], "fontes_usadas": [], "alertas_factuais": []}
+```
+
 ## Critérios de aceite
 - [ ] Hook forte e factual.
 - [ ] Cabe em 15-45s.

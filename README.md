@@ -80,6 +80,12 @@ python automacao/pipeline_s2.py --project ../examples/youtube-16x9 --style carto
 5. **Sem impersonação**: cast próprio, nunca retrato de pessoa real sem autorização; conteúdo sintético rotulado quando necessário.
 
 ## Publicação
+A aprovação exige uma linha `Status: APROVADO` e vale só para o conteúdo revisado (`aprovacao.lock.json`).
+Se roteiro, textos ou vídeo mudarem (inclusive o primeiro render), rode o Revisor de novo
+(`python automacao/orquestrador.py --project <pauta> --agent revisor --backend claude-cli`)
+ou, depois de revisar você mesmo, `python automacao/gate.py --project <pauta> --aprovar`.
+Testes: `python -m unittest discover -s tests`.
+
 | Canal | Modo |
 |---|---|
 | YouTube | API OAuth (`client_secret.json` local, ignorado pelo git) → `python automacao/pipeline.py --project ../projetos/<slug> --publicar youtube` |

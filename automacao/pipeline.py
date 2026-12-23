@@ -9,27 +9,11 @@ except Exception:
     pass  # modo sem API/sem .env
 from gerar_roteiro import gerar_roteiro
 from gerar_video import render_video
+from gate import escolher_video, verificar
 
 
 def load_cfg(path):
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-
-
-def check_review(project_dir, cfg):
-    if not cfg.get("safety", {}).get("require_review", True):
-        return True
-    aprov = project_dir / "aprovacao.md"
-    if not aprov.exists():
-        print("BLOQUEADO: aprovacao.md nao existe. Rode o Revisor primeiro.")
-        return False
-    txt = aprov.read_text(encoding="utf-8-sig").upper()
-    if "REPROVADO" in txt:
-        print("BLOQUEADO: aprovacao.md esta REPROVADO. Corrija antes de publicar.")
-        return False
-    if "APROVADO" not in txt:
-        print("BLOQUEADO: aprovacao.md sem APROVADO. Revisor precisa aprovar.")
-        return False
-    return True
 
 
 def main():
@@ -49,7 +33,7 @@ def main():
     saidas = project / "saidas"
     saidas.mkdir(parents=True, exist_ok=True)
     dossie = project / "pesquisa.md"
-    marca = project.parents[2] / "contexto" / "marca.md"
+    marca = Path(__file__).resolve().parents[1] / "contexto" / "marca.md"
     roteiro_json = saidas / "roteiro.json"
     video_mp4 = saidas / "video.mp4"
 
@@ -73,10 +57,11 @@ def main():
         render_video(str(roteiro_json), str(video_mp4), cfg, make_audio=not args.no_audio)
 
     if args.publicar:
-        if not check_review(project, cfg):
-            sys.exit(2)
+        if cfg.get("safety", {}).get("require_review", True):
+            verificar(project)
+        video_mp4 = escolher_video(project)
         if not video_mp4.exists():
-            print("ERRO: video.mp4 nao existe. Rode --render-video.")
+            print("ERRO: nenhum video em saidas/. Renderize antes de publicar.")
             sys.exit(1)
         roteiro = json.loads(roteiro_json.read_text(encoding="utf-8")) if roteiro_json.exists() else {}
         titulo = roteiro.get("titulo", "Agencia de Video IA")

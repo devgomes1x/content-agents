@@ -11,6 +11,8 @@ import json
 import os
 from pathlib import Path
 
+from gate import escolher_video, verificar
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -26,15 +28,6 @@ def resolve_project(raw):
     return next((c for c in candidates if c.is_dir()), candidates[0])
 
 
-def check_review(project):
-    aprov = project / "aprovacao.md"
-    if not aprov.exists():
-        raise SystemExit("BLOQUEADO: aprovacao.md nao existe. Rode o Revisor primeiro.")
-    txt = aprov.read_text(encoding="utf-8-sig").upper()
-    if "REPROVADO" in txt or "APROVADO" not in txt:
-        raise SystemExit("BLOQUEADO: aprovacao.md nao esta APROVADO. Corrija antes de publicar.")
-
-
 def load_json(p):
     return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
 
@@ -43,9 +36,7 @@ def build_payload(project, plataformas):
     saidas = project / "saidas"
     roteiro = load_json(saidas / "roteiro.json")
     publicacao = (saidas / "publicacao.md").read_text(encoding="utf-8-sig") if (saidas / "publicacao.md").exists() else ""
-    video = saidas / "video-animado.mp4"
-    if not video.exists():
-        video = saidas / "video.mp4"
+    video = escolher_video(project)
     titulo = roteiro.get("titulo", project.name)
     legenda = roteiro.get("legenda", "") + "\n\n" + roteiro.get("cta", "")
     if publicacao.strip():
@@ -78,7 +69,7 @@ def main():
     args = ap.parse_args()
 
     project = resolve_project(args.project)
-    check_review(project)
+    verificar(project)
     plataformas = [p.strip().lower() for p in args.plataformas.split(",") if p.strip()]
     payload = build_payload(project, plataformas)
     out = project / "saidas" / "pacote-publicacao.json"

@@ -6,12 +6,14 @@ Renderiza via copia local do animacao/ para evitar timeout do Chromium em pastas
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,18 +83,23 @@ def fit_size(text, max_width, ceiling, floor, factor=0.90):
     return max(floor, min(ceiling, int(max_width / (max(1, len(text)) * factor))))
 
 
+def font_chars():
+    """Letras que a fonte do video sabe medir e desenhar."""
+    metrics = ROOT / "vendor" / "collage-motion" / "kit" / "metrics.json"
+    return set(json.loads(metrics.read_text(encoding="utf-8"))["adv"]) | {" "}
+
+
 def clean_text(s, limit):
-    import unicodedata
+    """Caixa alta preservando acentos e simbolos (R$, %) que a fonte suporta."""
     s = re.sub(r"\s+", " ", str(s or "")).strip()
-    if any(ord(ch) > 127 for ch in s):
+    if re.search("[ÃÂ][\u0080-\u00bf\u0152-\u2122]", s):
         try:
-            repaired = s.encode("cp1252", errors="replace").decode("utf-8", errors="replace")
-            if all(ord(c) < 128 for c in repaired):
-                s = repaired
-        except Exception:
+            s = s.encode("cp1252").decode("utf-8")
+        except UnicodeError:
             pass
-    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").upper()
-    s = re.sub(r"[^A-Z0-9 /:,.!?-]", "", s)
+    s = unicodedata.normalize("NFC", s).upper()
+    suportados = font_chars()
+    s = "".join(c for c in s if c in suportados)
     s = re.sub(r"\s+", " ", s).strip()
     if len(s) > limit:
         s = s[:limit].rsplit(" ", 1)[0].strip() or s[:limit]
@@ -162,12 +169,16 @@ def layout(fmt):
                 ctm_style="horizontal", floor_rel=0.78)
 
 
-def build_artifacts(project, slug, roteiro, force=False, style="collage", fmt="9:16", sps=None):
+def build_artifacts(project, slug, roteiro, force=False, style="collage", fmt="9:16", sps=None,
+                    final=False):
     saidas = project / "saidas"
     anim = project / "animacao"
     slides = roteiro.get("slides") or []
     if not slides:
         raise SystemExit("roteiro.json sem 'slides'")
+    if roteiro.get("titulo") == "TITULO DO VIDEO":
+        raise SystemExit("BLOQUEADO: roteiro.json ainda e o exemplo de projetos/_modelo.")
+    origem = hashlib.sha256(json.dumps([roteiro, style, fmt, sps], sort_keys=True).encode("utf-8")).hexdigest()
     L = layout(fmt)
     W, H = L["W"], L["H"]
     perfil = load_profile()
@@ -188,9 +199,14 @@ def build_artifacts(project, slug, roteiro, force=False, style="collage", fmt="9
     still_path = anim / "stills" / f"{slug}-hook.json"
     style_file = cartoon_path if style == "cartoon" else scene_path
 
-    if sb_path.exists() and style_file.exists() and not force:
+    anterior = json.loads(sb_path.read_text(encoding="utf-8-sig")) if sb_path.exists() else {}
+    atual = style_file.exists() and anterior.get("meta", {}).get("origem") == origem
+    if final and (force or not atual):
+        raise SystemExit("BLOQUEADO: o roteiro ou o formato mudou desde a previa. "
+                         "Gere e aprove uma nova previa antes do --final.")
+    if atual and not force:
         print("Storyboard e cena existentes preservados (use --force-generate para recriar).")
-        storyboard = json.loads(sb_path.read_text(encoding="utf-8-sig"))
+        storyboard = anterior
     else:
         cenas, scene_shots, cartoon_shots, still_frames = [], [], [], []
         starts, acc = [], 0.0
@@ -274,7 +290,7 @@ def build_artifacts(project, slug, roteiro, force=False, style="collage", fmt="9
 
         storyboard = {
             "meta": {
-                "projeto": slug, "formato": fmt, "duracao_alvo_s": total_s,
+                "projeto": slug, "origem": origem, "formato": fmt, "duracao_alvo_s": total_s,
                 "nivel_animacao": "S2", "estilo": style,
                 "stack": "cartoon (traço grosso)" if style == "cartoon" else "collage-motion (paper-cutout stop-motion)",
                 "fps": 12, "resolucao": [W, H], "perfil": os.getenv("CONFIG_PERFIL", "config/perfil.yaml"),
@@ -430,7 +446,8 @@ def main():
         raise SystemExit("Skill collage-motion nao encontrada. Defina COLLAGE_SKILL_DIR ou use --style cartoon (nao depende dela).")
 
     storyboard, spoken = build_artifacts(project, slug, roteiro, force=args.force_generate,
-                                         style=args.style, fmt=fmt, sps=args.seconds_per_slide)
+                                         style=args.style, fmt=fmt, sps=args.seconds_per_slide,
+                                         final=mode == "final")
     print(f"Estilo: {args.style} | Formato: {fmt} | Storyboard: {project / 'saidas' / 'storyboard.json'}")
     print("Roteiro falado:", spoken)
     if args.skip_render:

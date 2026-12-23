@@ -15,9 +15,16 @@ Copy-Item (Join-Path $Repo 'README.md')      (Join-Path $skillDst 'README.md') -
 foreach ($dir in @('agentes','skills','playbooks','templates','config','contexto','automacao','vendor')) {
   $target = Join-Path $skillDst $dir
   if (Test-Path (Join-Path $Repo $dir)) {
-    Copy-Item (Join-Path $Repo $dir) $target -Recurse -Force
+    New-Item -ItemType Directory -Force -Path $target | Out-Null
+    Copy-Item (Join-Path (Join-Path $Repo $dir) '*') $target -Recurse -Force
   }
 }
+foreach ($dir in @('projetos/_modelo','examples')) {
+  $target = Join-Path $skillDst $dir
+  New-Item -ItemType Directory -Force -Path $target | Out-Null
+  Copy-Item (Join-Path (Join-Path $Repo $dir) '*') $target -Recurse -Force
+}
+Copy-Item (Join-Path $Repo 'package-lock.json') (Join-Path $skillDst 'package-lock.json') -Force
 Copy-Item (Join-Path $Repo 'package.json') (Join-Path $skillDst 'package.json') -Force
 Copy-Item (Join-Path $Repo '.claude\commands\agencia.md') (Join-Path $cmdDst 'agencia.md') -Force
 

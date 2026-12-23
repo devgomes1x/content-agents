@@ -21,6 +21,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from gate import CARIMBO, carimbar, status_revisao, verificar
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -49,7 +51,9 @@ INPUTS = {
     "trafego": ["saidas/publicacao.md", "metricas.md"],
     "dev": ["brief.md"],
     "skills": ["brief.md"],
-    "revisor": ["pesquisa.md", "estrategia.md", "saidas/roteiro.md", "saidas/copy.md", "saidas/publicacao.md"],
+    "revisor": ["pesquisa.md", "estrategia.md", "saidas/roteiro.md", "saidas/roteiro.json",
+                "saidas/roteiro-falado.md", "saidas/storyboard.json", "saidas/conteudo-base.md",
+                "saidas/copy.md", "saidas/publicacao.md"],
     "arquiteto": ["brief.md", "metricas.md", "config/pipelines.yaml"],
 }
 
@@ -205,9 +209,7 @@ def generator_provider(project):
 
 def gate(agent, project, cfg, args):
     if agent == "social-media":
-        aprov = read_if(project / "aprovacao.md").upper()
-        if "APROVADO" not in aprov or "REPROVADO" in aprov:
-            raise SystemExit("BLOQUEADO: Social Media exige aprovacao.md = APROVADO")
+        verificar(project)
     if agent == "revisor" and not args.dry_run:
         gen_prov, gen_model = generator_info(project)
         prov, model, _ = provider_for("revisor", cfg, avoid_provider=gen_prov,
@@ -226,6 +228,19 @@ def log_exec(project, record):
     lp = project / "execucao.jsonl"
     with lp.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def extrair_roteiro(text):
+    """Le o bloco JSON do agente Video; interrompe se nao houver roteiro valido."""
+    bloco = re.search(r"```json\s*(\{[\s\S]*?\})\s*```", text) or re.search(r"(\{[\s\S]*\})", text)
+    try:
+        data = json.loads(bloco.group(1)) if bloco else None
+    except ValueError:
+        data = None
+    if not isinstance(data, dict) or not data.get("slides"):
+        raise SystemExit("BLOQUEADO: o agente Video nao devolveu um JSON com 'slides'. "
+                         "Veja saidas/roteiro.md e rode o agente de novo.")
+    return data
 
 
 def run_agent(agent, project, cfg, args, extra_input=""):
@@ -274,23 +289,23 @@ def run_agent(agent, project, cfg, args, extra_input=""):
     log_exec(project, rec)
     print(f"  saida: {out_path}")
     if agent == "video":
-        m = re.search(r"\{[\s\S]*\}", text)
-        if m:
-            try:
-                data = json.loads(m.group(0))
-                (project / "saidas" / "roteiro.json").write_text(
-                    json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                print("  roteiro.json extraido")
-            except Exception:
-                print("  AVISO: JSON do roteiro invalido; revise saidas/roteiro.md")
+        data = extrair_roteiro(text)
+        (project / "saidas" / "roteiro.json").write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("  roteiro.json extraido")
+    if agent == "revisor":
+        if status_revisao(text) == "APROVADO":
+            carimbar(project)
+        else:
+            (project / CARIMBO).unlink(missing_ok=True)
     return rec
 
 
 def parse_revisor(project):
     """Devolve (aprovado, agente_responsavel, feedback)."""
     txt = read_if(project / "aprovacao.md")
-    up = txt.upper()
-    if "REPROVADO" in up or ("APROVADO" not in up and txt.strip()):
+    status = status_revisao(txt)
+    if status == "REPROVADO" or (status is None and txt.strip()):
         m = re.search(r"(?im)^\s*[-*]?\s*respons[aá]vel\s*:\s*([a-z-]+)", txt)
         responsavel = m.group(1).strip().lower() if m else ""
         if responsavel not in OUTPUTS:
@@ -299,7 +314,7 @@ def parse_revisor(project):
                     responsavel = cand
                     break
         return False, responsavel or "video", txt
-    return "APROVADO" in up, "", txt
+    return status == "APROVADO", "", txt
 
 
 def main():
