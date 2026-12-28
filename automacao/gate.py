@@ -14,6 +14,7 @@ CARIMBO = "aprovacao.lock.json"
 ARQUIVOS = [
     "saidas/roteiro.json", "saidas/roteiro.md", "saidas/roteiro-falado.md",
     "saidas/conteudo-base.md", "saidas/copy.md", "saidas/storyboard.json",
+    "saidas/publicacao.md",
     "saidas/video.mp4", "saidas/video-animado.mp4", "saidas/video-com-voz.mp4",
 ]
 # Linha de status inteira: "APROVADO", "- Status: APROVADO", "**Status:** APROVADO".
