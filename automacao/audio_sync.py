@@ -126,12 +126,21 @@ def main():
 
     video = project / "saidas" / "video-animado.mp4"
     if args.voice and not args.no_mux and video.exists():
+        voice_duration = probe_duration(project / "animacao" / voice_rel)
+        if voice_duration is None or total_s <= 0:
+            raise SystemExit("BLOQUEADO: nao foi possivel validar a duracao da voz e do video.")
+        diff = abs(voice_duration - total_s)
+        if diff > 1.5:
+            raise SystemExit(
+                f"BLOQUEADO: voz ({voice_duration:.2f}s) difere do video ({total_s:.2f}s) "
+                f"em {diff:.2f}s. Ajuste o texto ou a duracao das cenas antes de mixar."
+            )
         sem = project / "saidas" / "video-sem-audio.mp4"
         out = project / "saidas" / "video-com-voz.mp4"
         print("Removendo áudio e mixando voz limpa...")
         run(["ffmpeg", "-y", "-i", str(video), "-an", "-c:v", "copy", str(sem)])
         run(["ffmpeg", "-y", "-i", str(sem), "-i", str(project / "animacao" / voice_rel),
-             "-c:v", "copy", "-c:a", "aac", "-shortest", str(out)])
+             "-c:v", "copy", "-c:a", "aac", "-af", "apad", "-shortest", str(out)])
         print("Vídeo com voz:", out)
     elif args.voice and not video.exists():
         print("AVISO: saidas/video-animado.mp4 ainda nao existe; rode pipeline_s2.py --final --approved-preview.")
